@@ -24,8 +24,14 @@ export function parseError(err) {
   if (!err.response) return { message: 'Cannot reach the server. Check your connection and try again.', fields: {} };
   const d = err.response.data || {};
   const fields = {};
-  (d.details || []).forEach((x) => { if (x.field) fields[x.field] = x.message; });
-  return { message: d.error || 'Something went wrong.', fields };
+  (Array.isArray(d.details) ? d.details : []).forEach((x) => { if (x.field) fields[x.field] = x.message; });
+  const nestedError = d.error && typeof d.error === 'object' ? d.error : null;
+  const message = err.response.status === 404 && String(nestedError?.code) === '404'
+    ? 'WinterCare API is not configured for this deployment. Set VITE_API_URL to the deployed API URL.'
+    : typeof d.error === 'string' ? d.error
+      : typeof nestedError?.message === 'string' ? nestedError.message
+        : 'Something went wrong.';
+  return { message, fields };
 }
 
 const get = (u, params) => http.get(u, { params }).then((r) => r.data);
