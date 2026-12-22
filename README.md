@@ -97,6 +97,7 @@ Errors: `{ "error": "message", "details": [{ "field", "message" }] }` with 400/4
 2. **Seed (optional, demo only)**: `DB_MODE=dynamodb AWS_REGION=<region> npm run seed` with your AWS credentials configured locally. Seeding only works in `dynamodb` mode if tables already exist.
 3. **SNS**: the topic is created by the template. Notifications publish to it and are also stored in-app. Subscribe **verified** email addresses (confirm the subscription email). SMS requires leaving the SMS sandbox and verifying numbers. Without `SNS_TOPIC_ARN` the app reports channel `local`.
 4. **Frontend (Amplify Hosting)**: connect the repo, set app root `frontend` (`amplify.yml` included), add env var `VITE_API_URL=<ApiUrl>`, and add a rewrite rule `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json)$)([^.]+$)/>` → `/index.html` (200) for client-side routing.
+   For Vercel, set the project root to `frontend`; `frontend/vercel.json` provides the client-side route fallback. Set `VITE_API_URL` to a deployed backend URL ending in `/api`—deploying the frontend alone does not provide the API.
 5. Never commit `.env` or credentials. Lambda uses its IAM role; locally use `aws configure`.
 
 ## Known limitations
